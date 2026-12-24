@@ -43,7 +43,7 @@ const SB = 'https://wmeglvenawfxemruablc.supabase.co', PUB = 'sb_publishable_-Nd
 const mem = (k, v) => { try { if (v === undefined) return localStorage['dre-' + k] || ''; v === null ? localStorage.removeItem('dre-' + k) : localStorage['dre-' + k] = v; } catch {} return ''; };
 let clave = location.hash.slice(1); if (clave) mem('llave', clave); else clave = mem('llave');
 const dentro = () => clave && +mem('hasta') > Date.now();
-const ver = aviso => { const d = dentro(); $('entrar').hidden = d; $('entrar').style.display = d ? '' : 'flex'; $('todo').hidden = !d; $('cod').hidden = $('entra').hidden = !clave; if (!clave) $('pide').textContent = 'Este celular no está conectado. Escanea el código QR que muestra tu PC.'; if (aviso !== undefined) $('msg').textContent = aviso; if (!d && clave) $('cod').focus(); };
+const ver = aviso => { const d = dentro(); $('entrar').hidden = d; $('entrar').style.display = d ? '' : 'flex'; $('todo').hidden = !d; $('cod').hidden = $('entra').hidden = !clave; if (!clave) $('pide').textContent = 'Este navegador no está conectado. Si ya escaneaste el QR, ábreme en Safari. Si el celular es nuevo, escanea el QR en tu PC.'; if (aviso !== undefined) $('msg').textContent = aviso; if (!d && clave) $('cod').focus(); };
 const dormir = t => new Promise(r => setTimeout(r, t));
 // cada celular firma sus órdenes con una llave que no se puede copiar ni sacar de aquí
 const caja = (como, v) => new Promise((ok, mal) => { const a = indexedDB.open('dre', 1); a.onupgradeneeded = () => a.result.createObjectStore('k'); a.onerror = () => mal(a.error); a.onsuccess = () => { const t = a.result.transaction('k', 'readwrite'), s = t.objectStore('k'), r = como === 'pon' ? s.put(v, 'par') : como === 'quita' ? s.delete('par') : s.get('par'); t.oncomplete = () => { a.result.close(); ok(r.result); }; t.onerror = () => mal(t.error); }; });
@@ -108,11 +108,11 @@ let entrando = false;
 $('entrar').onsubmit = async e => {
   e.preventDefault(); const q = $('cod').value.replace(/\D/g, ''); if (entrando) return; if (q.length !== 6) { $('msg').textContent = 'Son 6 números.'; return; }
   entrando = true; $('msg').textContent = 'Entrando…'; let m = '';
-  try { const r = (await pedir('codigo', q)).permiso; if (r === 'ENTRA') mem('hasta', String(Date.now() + 864e5 - 6e4)); else m = r === 'ESPERA' ? 'Muchos intentos malos. Espera 15 minutos.' : 'Ese código no sirve. Pon el que sale ahora en la app.'; } catch (x) { m = x.message; }
+  try { const r = (await pedir('codigo', q)).permiso; if (r === 'ENTRA') mem('hasta', String(Date.now() + 864e5 - 6e4)); else m = r === 'NUEVO' ? 'Este celular es nuevo. Abre el código QR en tu PC y escanéalo.' : r === 'ESPERA' ? 'Muchos intentos malos. Espera 15 minutos.' : 'Ese código no sirve. Pon el que sale ahora en la app.'; } catch (x) { m = x.message; }
   $('cod').value = ''; entrando = false; ver(m);
 };
 $('cod').oninput = () => { if ($('cod').value.replace(/\D/g, '').length === 6) $('entrar').requestSubmit(); };
-$('salir').onclick = async () => { callar(); mem('hasta', null); par = null; await caja('quita').catch(() => {}); $('chat').replaceChildren(); ver(''); };
+$('salir').onclick = async () => { callar(); mem('hasta', null); $('chat').replaceChildren(); ver(''); };
 addEventListener('visibilitychange', () => { if (!document.hidden && !$('todo').hidden && !dentro()) ver('Pon el código de hoy.'); });
 ver();
 </script></body></html>
