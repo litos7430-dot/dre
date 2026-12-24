@@ -64,7 +64,7 @@ const poner = (q, c) => { const p = document.createElement('p'); p.className = c
 const estado = (c, t) => { $('orbe').className = c; $('orbe').textContent = t; };
 const reposo = () => estado('', 'Tocar y hablar');
 const voz = () => { const v = speechSynthesis.getVoices().filter(v => /^es/i.test(v.lang)); return v.find(v => /jorge|diego|juan|carlos|male/i.test(v.name) && !/female/i.test(v.name)) || v.find(v => /MX|US|419/.test(v.lang)) || v[0]; };
-const decir = (t, fin) => { if (!window.speechSynthesis || !t) return fin && fin(); const u = new SpeechSynthesisUtterance(t.replace(/\bDre\b/g, 'Dré')); const v = voz(); if (v) u.voice = v; u.lang = v ? v.lang : 'es-MX'; u.rate = 1.08; if (fin) u.onend = fin; speechSynthesis.speak(u); };
+const decir = (t, fin) => { if (!window.speechSynthesis || !t) return fin && fin(); const u = new SpeechSynthesisUtterance(t.replace(/\bDre\b/g, 'Dré')); const v = voz(); if (v) u.voice = v; u.lang = v ? v.lang : 'es-MX'; u.rate = 1.25; if (fin) u.onend = fin; speechSynthesis.speak(u); };
 const callar = () => { turno++; if (window.speechSynthesis) speechSynthesis.cancel(); };
 async function pedir(tipo, q, alPartir) {
   const id = await nube('dre_mandar', await firmar(tipo, q)), t0 = Date.now(); let dada = false;
