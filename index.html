@@ -2,7 +2,7 @@
 <html lang="es"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex"><meta name="referrer" content="no-referrer">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' data: blob:; connect-src https://wmeglvenawfxemruablc.supabase.co https://*.trycloudflare.com; worker-src 'self'; manifest-src 'self'; form-action 'none'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' data: blob:; connect-src https://wmeglvenawfxemruablc.supabase.co https://*.trycloudflare.com; media-src blob:; worker-src 'self'; manifest-src 'self'; form-action 'none'; base-uri 'none'">
 <meta name="theme-color" content="#04090f"><link rel="manifest" href="manifest.json"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><link rel="icon" href="icono-192.png"><link rel="apple-touch-icon" href="icono-180.png"><meta name="apple-mobile-web-app-title" content="DRE">
 <title>DRE</title>
 <style>
@@ -16,7 +16,7 @@ h1{font-size:15px;letter-spacing:.35em;font-weight:600;color:#7fd4ff;text-align:
 .yo{align-self:flex-end;background:#12324a}.dre{align-self:flex-start;background:#0b1722;border:1px solid #1b3c52}
 #orbe{align-self:center;width:148px;height:148px;border-radius:50%;border:2px solid #38bdf8;background:radial-gradient(circle,#1d6f9e 0,#0a2a40 55%,#04090f 100%);color:#fff;font:600 17px system-ui;box-shadow:0 0 34px #38bdf855;touch-action:manipulation}
 @media(max-height:760px){#orbe{width:100px;height:100px;font-size:14px}}#orbe.oye{border-color:#fbbf24;background:radial-gradient(circle,#b7791f 0,#4a2f07 55%,#04090f 100%);box-shadow:0 0 44px #fbbf2488}
-#orbe.piensa{opacity:.65}
+#orbe.piensa{opacity:.65}#orbe.habla{border-color:#7fd4ff;box-shadow:0 0 54px #38bdf8aa}
 .fila{display:flex;gap:8px;flex-wrap:wrap}.fila button{flex:1 1 auto}
 button.b,#enviar{min-height:46px;padding:8px 10px;border-radius:12px;border:1px solid #1f4a66;background:#0a1c2a;color:#dff3ff;font:15px system-ui;touch-action:manipulation}
 #grande{position:fixed;inset:0;background:#000;overflow:auto;z-index:9}#grande img{display:block;height:100%;max-width:none;min-height:60vh}.cuad{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.docs{display:grid;gap:8px;width:100%;max-width:100%}.docs .f{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}#chat .docs .f img{width:100%;aspect-ratio:1;object-fit:cover;cursor:zoom-in}#alexa{border-color:#fbbf24;color:#fde9b5}#mas[aria-expanded=true]{border-color:#38bdf8;background:#12324a}
@@ -30,7 +30,7 @@ form{display:flex;gap:8px}input{flex:1;min-width:0;min-height:46px;padding:0 14p
 <h1>DRE</h1>
 <form id="entrar" hidden><p id="pide">Pon los 6 números de Google Authenticator.</p><input id="cod" inputmode="numeric" pattern="[0-9]*" maxlength="6" autocomplete="one-time-code" placeholder="000000" aria-label="Código de Google Authenticator"><button class="b" id="entra">Entrar</button><p id="msg" role="alert"></p></form>
 <main id="todo" hidden>
-<div id="chat" aria-live="polite"><p class="dre">Toca el círculo y háblame. Lo que pidas se hace en tu PC.</p></div>
+<div id="chat" aria-live="polite"><p class="dre">Toca el círculo una vez y conversamos de corrido. Para terminar, toca otra vez o di chao.</p></div>
 <button id="orbe" type="button">Tocar y hablar</button>
 <div class="fila"><button class="b" data-q="sí">Sí</button><button class="b" data-q="no">No</button><button class="b" data-q="mándame una captura de la pantalla">Mi pantalla</button><button class="b" id="mas" type="button" aria-expanded="false" aria-controls="control">Controles</button></div>
 <div class="fila"><button class="b" id="subir" type="button">Mandar fotos</button><button class="b" id="avisar" type="button">Avísame aquí</button></div><input id="fotos" type="file" accept="image/*,application/pdf" multiple hidden>
@@ -67,8 +67,33 @@ const poner = (q, c) => { const p = document.createElement('p'); p.className = c
 const estado = (c, t) => { $('orbe').className = c; $('orbe').textContent = t; };
 const reposo = () => estado('', 'Tocar y hablar');
 const voz = () => { const v = speechSynthesis.getVoices().filter(v => /^es/i.test(v.lang)); return v.find(v => /jorge|diego|juan|carlos|male/i.test(v.name) && !/female/i.test(v.name)) || v.find(v => /MX|US|419/.test(v.lang)) || v[0]; };
-const decir = (t, fin) => { if (!window.speechSynthesis || !t) return fin && fin(); const u = new SpeechSynthesisUtterance(t.replace(/\bDre\b/g, 'Dré')); const v = voz(); if (v) u.voice = v; u.lang = v ? v.lang : 'es-MX'; u.rate = 1.25; if (fin) u.onend = fin; speechSynthesis.speak(u); };
-const callar = () => { turno++; if (window.speechSynthesis) speechSynthesis.cancel(); };
+const decirTel = (t, fin) => { if (!window.speechSynthesis || !t) return fin && fin(); const u = new SpeechSynthesisUtterance(t.replace(/\bDre\b/g, 'Dré')); const v = voz(); if (v) u.voice = v; u.lang = v ? v.lang : 'es-MX'; u.rate = 1.25; if (fin) u.onend = u.onerror = fin; speechSynthesis.speak(u); };
+// La voz de DRE (la misma de la PC): cada frase se pide a la PC cifrada. Si no llega a tiempo, habla la voz del celular.
+const son = new Audio(); son.preload = 'auto'; son.setAttribute('playsinline', '');
+let hab = null, buscoVoz = null, linea = Promise.resolve(), suena = 0, corta = () => {};
+const sesion = t => { try { if (navigator.audioSession) navigator.audioSession.type = t; } catch {} };
+const abrirVoz = () => buscoVoz = buscoVoz || pedir('hablar', '#voz').then(a => { if (a.permiso || a.di[0] !== '{') return; const l = JSON.parse(a.di); if (/^https:\/\/[a-z0-9-]+\.trycloudflare\.com\/v\/[0-9a-f]{32}$/.test(l.u)) return AES(l.k).then(k => { hab = { u: l.u, k, hasta: Date.now() + 11 * 36e5 }; }); }).catch(() => {}).finally(() => { buscoVoz = null; });
+async function sonido(t) {
+  const h = hab, iv = crypto.getRandomValues(new Uint8Array(12)), c = new Uint8Array(await crypto.subtle.encrypt({ name: 'AES-GCM', iv, additionalData: sello('voz') }, h.k, sello(t))), b = new Uint8Array(12 + c.length); b.set(iv); b.set(c, 12);
+  const para = new AbortController(), reloj = setTimeout(() => para.abort(), 9000);
+  try { const r = await fetch(h.u, { method: 'POST', body: b, headers: { 'Content-Type': 'text/plain' }, cache: 'no-store', signal: para.signal }); if (r.status === 404 && hab === h) hab = null; if (!r.ok) throw Error('voz ' + r.status); const x = new Uint8Array(await r.arrayBuffer()); return new Blob([await crypto.subtle.decrypt({ name: 'AES-GCM', iv: x.subarray(0, 12), additionalData: sello('dre') }, h.k, x.subarray(12))], { type: 'audio/mpeg' }); } finally { clearTimeout(reloj); }
+}
+// la primera frase sola, para empezar rápido; las demás en tramos más largos, para que suene seguido
+const tramos = t => { const r = []; for (const f of t.replace(/([.!?…])\s+/g, '$1\n').split('\n').map(x => x.trim()).filter(Boolean)) { const u = r.length - 1; if (r.length > 1 && r[u].length + f.length < 230 || r.length === 1 && r[0].length < 25) r[u] += ' ' + f; else r.push(f); } return r; };
+const tocar = b => new Promise((ok, mal) => { const u = URL.createObjectURL(b), fin = f => { son.onended = son.onerror = null; corta = () => {}; URL.revokeObjectURL(u); f(); }; corta = () => { son.pause(); fin(ok); }; son.onended = () => fin(ok); son.onerror = () => fin(() => mal(Error('sonido'))); sesion('playback'); son.src = u; son.play().catch(e => fin(() => mal(e))); });
+function decir(t, fin) {
+  const mio = turno; suena++; const listo = () => { suena--; if (mio === turno) { if (!ocupado && !rec && !suena) reposo(); fin && fin(); } };
+  if (!hab || hab.hasta < Date.now()) { abrirVoz(); linea = linea.then(() => mio === turno && new Promise(ok => { if (!ocupado) estado('habla', 'Toca para callarme'); decirTel(t, ok); setTimeout(ok, 4000 + t.length * 90); })).then(listo); return; }
+  const fs = tramos(t), van = []; const trae = i => { if (i < fs.length && !van[i]) { van[i] = sonido(fs[i]); van[i].catch(() => {}); } }; trae(0); trae(1);
+  linea = linea.then(async () => {
+    for (let i = 0; i < fs.length && mio === turno; i++) {
+      trae(i); trae(i + 1); trae(i + 2);
+      try { const b = await van[i]; if (mio !== turno) break; if (!ocupado) estado('habla', 'Toca para callarme'); await tocar(b); }
+      catch { if (mio === turno) { const q = fs.slice(i).join(' '); await new Promise(ok => { decirTel(q, ok); setTimeout(ok, 4000 + q.length * 90); }); } break; }
+    }
+  }).then(listo, listo);
+}
+const callar = () => { turno++; corta(); if (window.speechSynthesis) speechSynthesis.cancel(); };
 // una orden a la vez: si dos llegaran cruzadas, la PC rechazaría la más vieja y pediría el código
 let cola = Promise.resolve(); const pedir = (...a) => { const r = cola.then(() => pedir1(...a)); cola = r.catch(() => {}); return r; };
 async function pedir1(tipo, q, alPartir) {
@@ -92,22 +117,34 @@ async function mandar(q, muda) {
     const foto = /\n(data:image\/jpeg;base64,[A-Za-z0-9+\/=]+)$/.exec(a.di); if (foto) a.di = a.di.slice(0, foto.index);
     const todo = (a.parte + ' ' + a.di).trim() || 'Listo.'; if (p) p.textContent = todo; else p = poner(todo, 'dre'); if (foto) { const g = new Image(); g.alt = 'Tu pantalla'; g.src = foto[1]; $('chat').append(g); g.onclick = () => { $('grande').firstChild.src = g.src; $('grande').hidden = false; }; $('control').hidden = true; $('mas').setAttribute('aria-expanded', false); await g.decode().catch(() => {}); g.scrollIntoView({ block: 'end' }); } else p.scrollIntoView({ block: 'end' });
     if (lote) traer(JSON.parse(lote[1]));
-    if (mio === turno && !muda) decir(a.dada ? a.di : todo, () => { if (mio === turno && /\?|sí o no\.?$/i.test(todo.slice(-60))) oir(true); });
-  } catch (e) { poner(e.message, 'dre'); }
-  ocupado = false; if (!rec) reposo();
+    if (todo === 'Hasta luego, jefe.') terminar();
+    const nada = charla && /^No te entendí/.test(todo); if (nada) vacias++; else vacias = 0;      // ruido o gente conversando: no contesta, sigue oyendo
+    const sigo = () => { if (mio !== turno) return; if (charla) setTimeout(() => { if (charla && mio === turno) oir(true); }, 250); else if (/\?|sí o no\.?$/i.test(todo.slice(-60)) && !muda) oir(true); };
+    if (mio === turno && !muda && !nada && (a.dada ? a.di : todo).trim()) decir(a.dada ? a.di : todo, sigo); else linea.then(() => { ocupado || sigo(); });
+  } catch (e) { poner(e.message, 'dre'); terminar(); }
+  ocupado = false; if (!rec && !suena) reposo(); else if (suena) estado('habla', 'Toca para callarme');
 }
+// Conversación seguida (orden del dueño 2026-12-24): un toque y sigue oyendo después de cada respuesta, hasta que toque otra vez, diga chao, o se quede callado tres veces.
+let charla = false, vacias = 0, luz = null;
+async function empezar() { charla = true; vacias = 0; oir(); try { luz = luz || await navigator.wakeLock.request('screen'); if (!charla) apagarLuz(); } catch {} }
+const apagarLuz = () => { if (luz) { luz.release().catch(() => {}); luz = null; } };
+function terminar() { charla = false; apagarLuz(); if (rec) { rec.onresult = null; rec.abort(); } }
 function oir(sola) {
   if (rec || ocupado) return;
   if (!R) { poner('Aquí no puedo escucharte. Ábreme en Safari, o toca abajo y usa el micrófono del teclado.', 'dre'); return $('t').focus(); }
-  callar(); const r = rec = new R(); let oido = ''; r.lang = 'es-MX'; r.interimResults = true;
-  r.onresult = e => { oido = [...e.results].map(x => x[0].transcript).join(' '); $('orbe').textContent = oido.slice(-60) || 'Te escucho…'; };
-  r.onerror = e => { if (!sola && (e.error === 'not-allowed' || e.error === 'service-not-allowed')) poner('Dame permiso para usar el micrófono y toca otra vez.', 'dre'); };
-  r.onend = () => { rec = null; reposo(); if (oido) mandar(oido); };
-  estado('oye', 'Te escucho…'); try { r.start(); } catch { rec = null; reposo(); }
+  callar(); sesion('auto'); const r = rec = new R(); let oido = '', reloj = 0; const calla = t => { clearTimeout(reloj); reloj = setTimeout(() => { try { r.stop(); } catch {} }, t); }; r.lang = 'es-MX'; r.interimResults = true; r.algo = () => oido;
+  r.onstart = () => calla(12000);
+  r.onresult = e => { calla(1900); oido = [...e.results].map(x => x[0].transcript).join(' '); $('orbe').textContent = oido.slice(-60) || 'Te escucho…'; };
+  r.onerror = e => { if (sola && charla && (e.error === 'not-allowed' || e.error === 'service-not-allowed')) { charla = false; apagarLuz(); poner('Tu celular no me deja seguir solo. Toca el círculo para cada pregunta.', 'dre'); } if (!sola && (e.error === 'not-allowed' || e.error === 'service-not-allowed')) poner('Dame permiso para usar el micrófono y toca otra vez.', 'dre'); };
+  r.onend = () => { clearTimeout(reloj); rec = null; reposo(); if (oido && r.onresult) return mandar(oido); if (charla && ++vacias < 3) setTimeout(() => { if (charla) oir(true); }, 300); else terminar(); };
+  estado('oye', 'Te escucho…'); try { r.start(); } catch { rec = null; terminar(); reposo(); }
 }
 // el iPhone solo deja hablar a la página si la primera voz sale de un toque
-addEventListener('pointerup', () => { if (window.speechSynthesis) { const u = new SpeechSynthesisUtterance(' '); u.volume = 0; speechSynthesis.speak(u); } }, { once: true });
-$('orbe').onclick = () => rec ? rec.stop() : oir();
+addEventListener('pointerup', () => { if (window.speechSynthesis) { const u = new SpeechSynthesisUtterance(' '); u.volume = 0; speechSynthesis.speak(u); }
+  const n = 2400, w = new DataView(new ArrayBuffer(44 + n * 2)), p = (i, t) => { for (let j = 0; j < t.length; j++) w.setUint8(i + j, t.charCodeAt(j)); }; p(0, 'RIFF'); w.setUint32(4, 36 + n * 2, true); p(8, 'WAVEfmt '); w.setUint32(16, 16, true); w.setUint16(20, 1, true); w.setUint16(22, 1, true); w.setUint32(24, 24000, true); w.setUint32(28, 48000, true); w.setUint16(32, 2, true); w.setUint16(34, 16, true); p(36, 'data'); w.setUint32(40, n * 2, true);
+  son.src = URL.createObjectURL(new Blob([w], { type: 'audio/wav' })); son.play().catch(() => {}); }, { once: true });
+// un solo botón: empieza, manda lo dicho, interrumpe o termina
+$('orbe').onclick = () => { if (rec) return rec.algo() ? rec.stop() : terminar(); if (suena && !ocupado) { callar(); return empezar(); } if (ocupado) return terminar(); empezar(); };
 $('f').onsubmit = e => { e.preventDefault(); const q = $('t').value; $('t').value = ''; mandar(q); };
 document.querySelectorAll('[data-q]').forEach(b => b.onclick = () => mandar(b.dataset.q, 'm' in b.dataset));
 $('mas').onclick = () => { const c = $('control'); c.hidden = !c.hidden; $('mas').setAttribute('aria-expanded', !c.hidden); const u = $('chat').lastElementChild; if (u) u.scrollIntoView({ block: 'end' }); };
@@ -176,11 +213,12 @@ $('entrar').onsubmit = async e => {
   e.preventDefault(); const q = $('cod').value.replace(/\D/g, ''); if (entrando) return; if (q.length !== 6) { $('msg').textContent = 'Son 6 números.'; return; }
   entrando = true; $('msg').textContent = 'Entrando…'; let m = '';
   try { const r = (await pedir('codigo', q)).permiso; if (r === 'ENTRA') mem('hasta', String(Date.now() + 864e5 - 6e4)); else m = r === 'NUEVO' ? 'Este celular es nuevo. Abre el código QR en tu PC y escanéalo.' : r === 'ESPERA' ? 'Muchos intentos malos. Espera 15 minutos.' : 'Ese código no sirve. Pon el que sale ahora en la app.'; } catch (x) { m = x.message; }
-  $('cod').value = ''; entrando = false; ver(m); novedades();
+  $('cod').value = ''; entrando = false; ver(m); alAbrir();
 };
 $('cod').oninput = () => { if ($('cod').value.replace(/\D/g, '').length === 6) $('entrar').requestSubmit(); };
 $('grande').onclick = () => { $('grande').hidden = true; $('grande').firstChild.removeAttribute('src'); };
-$('salir').onclick = async () => { callar(); mem('hasta', null); $('chat').replaceChildren(); ver(''); };
-addEventListener('visibilitychange', () => { if (!document.hidden && !$('todo').hidden && !dentro()) ver('Pon el código de hoy.'); else if (!document.hidden) novedades(); });
-ver(); novedades();
+$('salir').onclick = async () => { terminar(); callar(); hab = null; mem('hasta', null); $('chat').replaceChildren(); ver(''); };
+addEventListener('visibilitychange', () => { if (!document.hidden && !$('todo').hidden && !dentro()) ver('Pon el código de hoy.'); else if (!document.hidden) alAbrir(); else terminar(); });
+const alAbrir = () => { novedades(); if (dentro() && !hab) abrirVoz(); };
+ver(); alAbrir();
 </script></body></html>
