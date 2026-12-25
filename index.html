@@ -2,7 +2,7 @@
 <html lang="es"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex"><meta name="referrer" content="no-referrer">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self'; connect-src https://wmeglvenawfxemruablc.supabase.co; form-action 'none'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' data:; connect-src https://wmeglvenawfxemruablc.supabase.co; form-action 'none'; base-uri 'none'">
 <meta name="theme-color" content="#04090f"><link rel="icon" href="icono-192.png"><link rel="apple-touch-icon" href="icono-180.png"><meta name="apple-mobile-web-app-title" content="DRE">
 <title>DRE</title>
 <style>
@@ -12,13 +12,14 @@ body{background:#04090f;color:#dff3ff;font:17px/1.45 system-ui,sans-serif;displa
 h1{font-size:15px;letter-spacing:.35em;font-weight:600;color:#7fd4ff;text-align:center;padding-left:.35em}
 #chat{flex:1;min-height:0;overflow-y:auto;display:flex;flex-direction:column;gap:10px}
 #chat p{max-width:86%;padding:10px 14px;border-radius:16px;overflow-wrap:anywhere}
+#chat img{max-width:100%;border-radius:12px;border:1px solid #1b3c52;display:block}
 .yo{align-self:flex-end;background:#12324a}.dre{align-self:flex-start;background:#0b1722;border:1px solid #1b3c52}
 #orbe{align-self:center;width:148px;height:148px;border-radius:50%;border:2px solid #38bdf8;background:radial-gradient(circle,#1d6f9e 0,#0a2a40 55%,#04090f 100%);color:#fff;font:600 17px system-ui;box-shadow:0 0 34px #38bdf855;touch-action:manipulation}
 #orbe.oye{border-color:#fbbf24;background:radial-gradient(circle,#b7791f 0,#4a2f07 55%,#04090f 100%);box-shadow:0 0 44px #fbbf2488}
 #orbe.piensa{opacity:.65}
-.fila{display:flex;gap:8px}.fila button{flex:1}
+.fila{display:flex;gap:8px;flex-wrap:wrap}.fila button{flex:1 1 auto}
 button.b,#enviar{min-height:46px;padding:8px 10px;border-radius:12px;border:1px solid #1f4a66;background:#0a1c2a;color:#dff3ff;font:15px system-ui;touch-action:manipulation}
-#alexa{width:100%;border-color:#fbbf24;color:#fde9b5;font-weight:600}
+#grande{position:fixed;inset:0;background:#000;overflow:auto;z-index:9}#grande img{display:block;height:100%;max-width:none;min-height:60vh}.cuad{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}#alexa{grid-column:span 3;border-color:#fbbf24;color:#fde9b5}#mas[aria-expanded=true]{border-color:#38bdf8;background:#12324a}
 form{display:flex;gap:8px}input{flex:1;min-width:0;min-height:46px;padding:0 14px;border-radius:12px;border:1px solid #1f4a66;background:#07131d;color:#fff;font:16px system-ui}
 :focus-visible{outline:2px solid #fbbf24;outline-offset:2px}
 [hidden]{display:none!important}
@@ -31,11 +32,12 @@ form{display:flex;gap:8px}input{flex:1;min-width:0;min-height:46px;padding:0 14p
 <main id="todo" hidden>
 <div id="chat" aria-live="polite"><p class="dre">Toca el círculo y háblame. Lo que pidas se hace en tu PC.</p></div>
 <button id="orbe" type="button">Tocar y hablar</button>
-<div class="fila"><button class="b" data-q="sí">Sí</button><button class="b" data-q="no">No</button><button class="b" data-q="qué problemas tenemos">Problemas</button><button class="b" data-q="resumen de hoy">Resumen</button></div>
+<div class="fila"><button class="b" data-q="sí">Sí</button><button class="b" data-q="no">No</button><button class="b" data-q="mándame una captura de la pantalla">Mi pantalla</button><button class="b" id="mas" type="button" aria-expanded="false" aria-controls="control">Controles</button></div>
+<div class="cuad" id="control" hidden><button class="b" data-m data-q="pausa la música">Pausa / sigue</button><button class="b" data-m data-q="siguiente canción">Siguiente</button><button class="b" data-m data-q="baja el volumen">Volumen −</button><button class="b" data-m data-q="sube el volumen">Volumen +</button><button class="b" data-m data-q="cállate">Cállate</button><button class="b" data-m data-q="deja de escuchar">No escuches</button><button class="b" data-m data-q="escúchame">Escucha</button><button class="b" data-q="qué problemas tenemos">Problemas</button><button class="b" data-q="resumen de hoy">Resumen</button><button class="b" id="alexa" type="button">Por la Alexa</button></div>
 <form id="f"><input id="t" placeholder="O escríbele aquí" autocomplete="off" aria-label="Escríbele a DRE"><button id="enviar">Enviar</button></form>
-<button class="b" id="alexa" type="button">Prender a DRE en la Alexa</button>
 <button id="salir" type="button">Salir</button>
 </main>
+<div id="grande" hidden><img alt="Tu pantalla en grande. Toca para cerrar"></div>
 <script>
 const $ = i => document.getElementById(i), R = window.SpeechRecognition || window.webkitSpeechRecognition;
 if (top !== self) { document.body.textContent = ''; throw Error('no se abre dentro de otra página'); }
@@ -75,16 +77,17 @@ async function pedir(tipo, q, alPartir) {
     if (x.parte && !dada && x.estado !== 'lista') { dada = true; alPartir && alPartir(x.parte); }
     if (x.estado === 'lista') return { parte: x.parte || '', di: x.di || '', dada };
     if (x.estado === 'nueva' && va > 12000) throw Error('Tu PC no contesta. Mira si está prendida y con DRE abierto.');
-    if (va > 45000) throw Error('Se demoró demasiado. Pregúntame otra vez.');
+    if (va > 65000) throw Error('Se demoró demasiado. Pregúntame otra vez.');
   }
 }
-async function mandar(q) {
+async function mandar(q, muda) {
   q = q.trim(); if (!q || ocupado) return; callar(); const mio = turno; ocupado = true; poner(q, 'yo'); estado('piensa', 'Pensando…');
   try {
-    let p = null; const a = await pedir('hablar', q.slice(0, 500), t => { p = poner(t, 'dre'); if (mio === turno) decir(t); });
+    let p = null; const a = await pedir('hablar', q.slice(0, 500), t => { p = poner(t, 'dre'); if (mio === turno && !muda) decir(t); });
     if (a.permiso) { ocupado = false; return reposo(); }
-    const todo = (a.parte + ' ' + a.di).trim() || 'Listo.'; if (p) p.textContent = todo; else p = poner(todo, 'dre'); p.scrollIntoView({ block: 'end' });
-    if (mio === turno) decir(a.dada ? a.di : todo, () => { if (mio === turno && /\?|sí o no\.?$/i.test(todo.slice(-60))) oir(true); });
+    const foto = /\n(data:image\/jpeg;base64,[A-Za-z0-9+\/=]+)$/.exec(a.di); if (foto) a.di = a.di.slice(0, foto.index);
+    const todo = (a.parte + ' ' + a.di).trim() || 'Listo.'; if (p) p.textContent = todo; else p = poner(todo, 'dre'); if (foto) { const g = new Image(); g.alt = 'Tu pantalla'; g.src = foto[1]; $('chat').append(g); g.onclick = () => { $('grande').firstChild.src = g.src; $('grande').hidden = false; }; $('control').hidden = true; $('mas').setAttribute('aria-expanded', false); await g.decode().catch(() => {}); g.scrollIntoView({ block: 'end' }); } else p.scrollIntoView({ block: 'end' });
+    if (mio === turno && !muda) decir(a.dada ? a.di : todo, () => { if (mio === turno && /\?|sí o no\.?$/i.test(todo.slice(-60))) oir(true); });
   } catch (e) { poner(e.message, 'dre'); }
   ocupado = false; if (!rec) reposo();
 }
@@ -101,7 +104,8 @@ function oir(sola) {
 addEventListener('pointerup', () => { if (window.speechSynthesis) { const u = new SpeechSynthesisUtterance(' '); u.volume = 0; speechSynthesis.speak(u); } }, { once: true });
 $('orbe').onclick = () => rec ? rec.stop() : oir();
 $('f').onsubmit = e => { e.preventDefault(); const q = $('t').value; $('t').value = ''; mandar(q); };
-document.querySelectorAll('[data-q]').forEach(b => b.onclick = () => mandar(b.dataset.q));
+document.querySelectorAll('[data-q]').forEach(b => b.onclick = () => mandar(b.dataset.q, 'm' in b.dataset));
+$('mas').onclick = () => { const c = $('control'); c.hidden = !c.hidden; $('mas').setAttribute('aria-expanded', !c.hidden); const u = $('chat').lastElementChild; if (u) u.scrollIntoView({ block: 'end' }); };
 $('alexa').onclick = async () => { callar(); const b = $('alexa'); b.disabled = true; try { const a = await pedir('alexa', ''); if (!a.permiso) poner(a.di, 'dre'); } catch (e) { poner(e.message, 'dre'); } b.disabled = false; };
 if (window.speechSynthesis) speechSynthesis.getVoices();
 let entrando = false;
@@ -112,6 +116,7 @@ $('entrar').onsubmit = async e => {
   $('cod').value = ''; entrando = false; ver(m);
 };
 $('cod').oninput = () => { if ($('cod').value.replace(/\D/g, '').length === 6) $('entrar').requestSubmit(); };
+$('grande').onclick = () => { $('grande').hidden = true; $('grande').firstChild.removeAttribute('src'); };
 $('salir').onclick = async () => { callar(); mem('hasta', null); $('chat').replaceChildren(); ver(''); };
 addEventListener('visibilitychange', () => { if (!document.hidden && !$('todo').hidden && !dentro()) ver('Pon el código de hoy.'); });
 ver();
